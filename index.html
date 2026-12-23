@@ -760,34 +760,30 @@ $("#yr").textContent=new Date().getFullYear();
   go(0,false);
 })();
 
-// Map: live Google Map with the office location. Visible immediately; the local card sits behind it and hides once the map loads.
+// Map: interactive OpenStreetMap embed (no cookies or API key, works on iPhone/Safari/Brave/Chrome).
+// The Google Maps link is always available for directions; the local illustrated card sits behind as an offline fallback.
 (function(){
   var box=$("#mapbox"),fall=$("#mapfall");if(!box||!fall)return;
   var note=$("#mapnote");
-  note.innerHTML='Drag and zoom the map to find us. <a href="https://www.google.com/maps/search/?api=1&query=Chartered%20Institute%20of%20Bankers%2C%20Adiebeba%2C%20Ahodwo%2C%20Kumasi%2C%20Ghana" target="_blank" rel="noopener">Open it in Google Maps</a> for directions.';
+  var gurl="https://www.google.com/maps/search/?api=1&query=Chartered%20Institute%20of%20Bankers%2C%20Adiebeba%2C%20Ahodwo%2C%20Kumasi%2C%20Ghana";
+  note.innerHTML='Drag and zoom the map to find us. <a href="'+gurl+'" target="_blank" rel="noopener">Open in Google Maps</a> for directions.';
   var f=document.createElement("iframe");
-  f.title="Google Map showing the office at Adiebeba, Ahodwo, Kumasi";
+  f.title="Map showing the Former CIB Office at Adiebeba, Ahodwo, Kumasi";
   f.loading="eager";
   f.setAttribute("allowfullscreen","");
   f.referrerPolicy="no-referrer-when-downgrade";
   f.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;background:var(--surface)";
-  // A real Google embed is cross-origin, so reading its document throws.
-  // If the document is readable, the embed was blocked (e.g. a privacy browser):
-  // drop the iframe and show the local card with the "Open in Google Maps" button.
-  var loaded=false;
-  function blocked(){
-    if(f.parentNode)f.remove();
-    fall.hidden=false;
-  }
+  var settled=false;
+  function fail(){if(settled)return;settled=true;if(f.parentNode)f.remove();fall.hidden=false}
+  function ok(){if(settled)return;settled=true;fall.hidden=true}
   f.addEventListener("load",function(){
-    loaded=true;
-    // contentDocument is null only for a cross-origin document: that is the real Google map.
-    if(f.contentDocument)blocked();else fall.hidden=true;
+    // A genuine cross-origin map cannot be read; a readable document means the embed was blocked.
+    if(f.contentDocument)fail();else ok();
   });
-  f.addEventListener("error",blocked);
-  f.src="https://www.google.com/maps?q=Chartered%20Institute%20of%20Bankers%2C%20Adiebeba%2C%20Ahodwo%2C%20Kumasi%2C%20Ghana&z=17&hl=en&output=embed";
+  f.addEventListener("error",fail);
+  f.src="https://www.openstreetmap.org/export/embed.html?bbox=-1.6268%2C6.6612%2C-1.6068%2C6.6712&layer=mapnik&marker=6.6662%2C-1.6168";
   box.appendChild(f);
-  setTimeout(function(){if(!loaded)blocked()},9000);
+  setTimeout(function(){if(!settled)fail()},15000);
 })();
 
 // Pages: Home, About, Contact. Links switch the page directly, so this does not depend on the browser's link handling.
